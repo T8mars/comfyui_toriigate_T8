@@ -69,6 +69,14 @@ F:\AI-T8-video-onekey\python\python.exe
 
 本机曾验证 `llama_cpp 0.3.35` 可导入，且 `Qwen3VLChatHandler` 存在。
 
+## 最近更新
+
+- 2026-06-14：修复 `max_new_tokens` 每次运行/保存/切换 tab 后回落到 `64` 的问题。
+  - 默认值统一为 `1024`，覆盖 `ToriiGate Llama.cpp Vision Generate`、原始 `ToriiGate Captioner`、前端 sanitizer 和后端兜底。
+  - 前端会把用户手动设置的 `max_new_tokens` 存到节点 `properties.toriigate_widget_values`，后续 queue、serialize、restore 时优先恢复这个值。
+  - 数字清洗现在把布尔值、空字符串、`null`、`undefined` 当作无效值，避免错位参数走 `0 -> 64` 的最小值路径。
+  - 新增 `tests/test_defaults.py`，用于防止默认值和兜底行为回退。
+
 ## 已修复的重要问题
 
 - `Vision Generate` 默认不再请求 `http://127.0.0.1:8080/v1/chat/completions`，而是优先走 `local_gguf`。
@@ -81,6 +89,10 @@ F:\AI-T8-video-onekey\python\python.exe
   - 根因是旧工作流/前端恢复按 widget 数组位置对齐，新增 `runtime/local_model_path/local_mmproj_path` 后可能产生参数位移。
   - `js/toriigate_debug.js` 现在会清洗 combo/string/bool/number，并识别旧版 Vision API widget 顺序做迁移。
   - `app.queuePrompt` 已加前置 sanitizer，避免节点在隐藏 tab 中未绘制时仍带错位参数入队。
+- `max_new_tokens` 默认值已统一改为 `1024`：
+  - `ToriiGate Llama.cpp Vision Generate` 的 UI 默认值、函数默认值和后端 NaN 兜底都是 `1024`。
+  - `ToriiGate Captioner` 的同名参数默认值也同步为 `1024`。
+  - `js/toriigate_debug.js` 会把用户设置的 `max_new_tokens` 写入节点 `properties.toriigate_widget_values`，避免运行、保存、切换 tab 后又回落到旧的最小值 `64`。
 - `seed` 上限已从 `0xFFFFFFFFFFFFFFFF` 降到 `0xFFFFFFFF`，避免 JS 数字精度/恢复问题。
 - `requirements.txt` 已放松为无版本约束的通用依赖列表。
 
@@ -115,6 +127,12 @@ JS 语法检查：
 ```powershell
 node --check .\js\toriigate_debug.js
 node --check .\js\toriigate_grounding.js
+```
+
+默认值回归测试：
+
+```powershell
+& "F:\AI-T8-video-onekey\python\python.exe" .\tests\test_defaults.py
 ```
 
 检查本机 llama-cpp-python：
