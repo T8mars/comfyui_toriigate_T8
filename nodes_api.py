@@ -49,10 +49,13 @@ _LOCAL_LLAMA_LOCK = Lock()
 
 
 def _clean_float(value, default: float, min_value: float | None = None, max_value: float | None = None) -> float:
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
+    if isinstance(value, bool):
         number = float(default)
+    else:
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            number = float(default)
 
     if not math.isfinite(number):
         number = float(default)
@@ -719,7 +722,7 @@ class LlamaCppVisionGenerate:
                 "max_new_tokens": (
                     "INT",
                     {
-                        "default": 512,
+                        "default": 1024,
                         "min": 64,
                         "max": 8192,
                         "step": 64,
@@ -779,7 +782,7 @@ class LlamaCppVisionGenerate:
         custom_model_name="",
         prompt="",
         max_pixels_mp=1.0,
-        max_new_tokens=512,
+        max_new_tokens=1024,
         temperature=0.5,
         decoding="sample",
         seed=0,
@@ -792,7 +795,7 @@ class LlamaCppVisionGenerate:
 
         timeout = _clean_float(timeout, 120.0, 5.0, 600.0)
         max_pixels_mp = _clean_float(max_pixels_mp, 1.0, 0.1, 8.0)
-        max_new_tokens = _clean_int(max_new_tokens, 512, 64, 8192)
+        max_new_tokens = _clean_int(max_new_tokens, 1024, 64, 8192)
         n_ctx = _clean_int(n_ctx, 8192, 1024, 131072)
         n_gpu_layers = _clean_int(n_gpu_layers, -1, -1, 999)
         n_threads = _clean_int(n_threads, 0, 0, 256)

@@ -443,11 +443,11 @@ class ToriiGateCaptioner:
                 "max_new_tokens": (
                     "INT",
                     {
-                        "default": 512,
+                        "default": 1024,
                         "min": 64,
                         "max": 4096,
                         "step": 64,
-                        "tooltip": "Maximum generated tokens. Lower this for speed: 256-512 for quick captions; 1024+ for fuller long_thoughts formats.",
+                        "tooltip": "Maximum generated tokens. Lower this for speed; 1024+ is recommended for fuller long_thoughts formats.",
                     },
                 ),
                 "temperature": (
@@ -503,7 +503,7 @@ class ToriiGateCaptioner:
         max_pixels_mp=1.0,
         keep_model_alive=False,
         prompt="",
-        max_new_tokens=512,
+        max_new_tokens=1024,
         temperature=0.5,
         decoding="greedy_fast",
         show_generation_progress=False,

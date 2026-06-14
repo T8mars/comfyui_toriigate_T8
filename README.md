@@ -77,6 +77,7 @@ ComfyUI/models/LLM/ToriiGate-0.5-Q8_0.mmproj.gguf
 - `keep_model_alive`：连续生成时建议开启；关闭后每次生成结束释放本地模型。
 - `n_gpu_layers`：默认 `-1`，让 llama.cpp 尽可能把层卸载到 GPU。
 - `n_ctx`：上下文长度，默认 `8192`。
+- `max_new_tokens`：默认 `1024`，适合生成完整的 `long_thoughts` 类提示词；前端会记住用户手动设置的值，避免运行或切换 tab 后回落到 `64`。
 
 ### ToriiGate Llama.cpp Text Generate
 
@@ -179,6 +180,8 @@ Python 环境中。
 ### 节点还是显示旧参数或没有模型下拉框
 
 重启 ComfyUI。节点输入项是在 ComfyUI 加载 custom node 时生成的。
+
+如果浏览器缓存了旧前端脚本，重启后再对 ComfyUI 页面做一次硬刷新。
 
 ### `/v1/chat/completions` 返回 HTTP 404
 
