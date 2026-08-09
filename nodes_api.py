@@ -110,6 +110,13 @@ def _models_dir() -> Path:
     return _comfyui_root() / "models"
 
 
+def _is_nonempty_file(path: Path) -> bool:
+    try:
+        return path.is_file() and path.stat().st_size > 0
+    except OSError:
+        return False
+
+
 def _list_llm_gguf_paths(*, mmproj: bool) -> list[str]:
     default_path = DEFAULT_LOCAL_MMPROJ_PATH if mmproj else DEFAULT_LOCAL_MODEL_PATH
     llm_dir = _models_dir() / "LLM"
@@ -118,6 +125,8 @@ def _list_llm_gguf_paths(*, mmproj: bool) -> list[str]:
 
     paths = []
     for file_path in sorted(llm_dir.rglob("*.gguf"), key=lambda path: str(path).lower()):
+        if not _is_nonempty_file(file_path):
+            continue
         is_mmproj = "mmproj" in file_path.name.lower()
         if is_mmproj != mmproj:
             continue
@@ -157,7 +166,13 @@ def _resolve_comfy_relative_path(path_text: str, default_path: str, label: str) 
 
     for candidate in candidates:
         if candidate.exists():
-            return candidate.resolve()
+            resolved = candidate.resolve()
+            if not _is_nonempty_file(resolved):
+                raise RuntimeError(
+                    f"[ToriiGate Local] {label} is empty or not a regular file; "
+                    f"the model may still be a manifest placeholder: {resolved}"
+                )
+            return resolved
 
     searched = "\n".join(f"  - {candidate}" for candidate in candidates)
     raise RuntimeError(
