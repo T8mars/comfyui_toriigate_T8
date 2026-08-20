@@ -15,6 +15,8 @@
 - 当前仓库目录：`F:\AI-T8-video-onekey\ComfyUI\custom_nodes\comfyui_toriigate`
 - 远端仓库：`https://github.com/T8mars/comfyui_toriigate_T8.git`
 - 主分支：`main`
+- Comfy Registry 包名：`toriigate-t8`
+- Comfy Registry Publisher ID：`t8star`
 - 这是嵌在 ComfyUI 大目录里的独立 git 仓库；不要把外层 `F:\AI-T8-video-onekey\ComfyUI` 当成本项目仓库提交。
 - 不要提交模型文件、缓存、`__pycache__`、`.tmp`、`.pytest_cache` 等产物。
 
@@ -30,13 +32,27 @@
   - 原始 Grounding Builder 和 Transformers Captioner 在这里。
   - 文件底部把 `nodes_api.py` 的 API/GGUF 节点合并进 ComfyUI 的 node mapping。
 - `js/toriigate_debug.js`
-  - 目前不是调试空文件，而是数字 widget sanitizer。
-  - 负责修复切换 tab 后 `Vision Generate` 等节点数字参数变成 `NaN` 的前端问题。
+  - 目前不是调试空文件，而是 widget 状态 sanitizer 的 ComfyUI extension 入口。
+  - 只负责挂载回调、恢复/保存/入队前清洗，以及绘制阶段仅修复 NaN 数字值。
+  - 不要在 `onDrawForeground` 里反复清洗 combo/boolean；Nodes 2.0 会因此出现下拉/开关无法切换。
+- `js/toriigate_widget_state.js`
+  - 前端 widget 状态清洗和持久化的纯逻辑模块。
+  - 负责兼容 Nodes 2.0 的对象型 combo 值、字符串布尔值、旧工作流错位值和 `properties.toriigate_widget_values` 持久化。
+  - 相关行为由 `tests/test_widget_state.mjs` 覆盖。
 - `js/toriigate_grounding.js`
   - 只控制 Grounding Builder 的动态显示/隐藏，不应影响 Vision Generate。
+  - Nodes 2.0 下开关值可能是字符串，读取开关时必须经过布尔 coercion。
 - `requirements.txt`
   - 只保留通用依赖，不钉版本。
   - 不强制写入 `llama-cpp-python`，因为它需要按 CUDA / 平台选择 wheel。
+- `pyproject.toml`
+  - Comfy Registry / 节点管理器发布元数据。
+  - `[project].name` 当前为 `toriigate-t8`，`[tool.comfy].PublisherId` 当前为 `t8star`。
+  - 修改版本号会触发 GitHub Action 发布。
+- `.github/workflows/publish_action.yml`
+  - 官方 GitHub Actions 发布流程，使用仓库 secret `REGISTRY_ACCESS_TOKEN`。
+- `.comfyignore`
+  - Registry 打包排除列表，当前排除测试、`SKILL.md` 和 CI 配置等开发文件。
 - `README.md`
   - 面向用户的中文说明。模型下载、wheel 下载、使用方式应优先更新这里。
 
@@ -76,6 +92,16 @@ F:\AI-T8-video-onekey\python\python.exe
   - 前端会把用户手动设置的 `max_new_tokens` 存到节点 `properties.toriigate_widget_values`，后续 queue、serialize、restore 时优先恢复这个值。
   - 数字清洗现在把布尔值、空字符串、`null`、`undefined` 当作无效值，避免错位参数走 `0 -> 64` 的最小值路径。
   - 新增 `tests/test_defaults.py`，用于防止默认值和兜底行为回退。
+- 2026-08-20：适配 ComfyUI Nodes 2.0 的 widget 交互。
+  - 前端 sanitizer 拆成 `js/toriigate_debug.js` extension 入口和 `js/toriigate_widget_state.js` 纯逻辑模块。
+  - 下拉菜单和开关只在用户回调后、恢复、保存、入队前清洗；绘制阶段只修复非有限数字，避免 Nodes 2.0 切换下拉/开关时被旧值覆盖。
+  - combo、boolean、数值下拉和 `max_new_tokens` 都会把有效用户设置写入 `properties.toriigate_widget_values`。
+  - `ToriiGate Grounding Builder` 的动态显示开关已兼容 `"false"` / `"0"` 这类字符串布尔值。
+  - 新增 `tests/test_widget_state.mjs`，覆盖 Nodes 2.0 常见对象型 combo 值、字符串布尔值、非法值恢复、用户设置持久化和绘制阶段不覆盖 combo/boolean。
+- 2026-08-20：按 ComfyUI 官方 Registry 流程准备节点管理器发布。
+  - 新增 `pyproject.toml`，包名 `toriigate-t8`，Publisher ID `t8star`。
+  - 新增 `.comfyignore`，避免测试和协作文档进入 Registry 发布包。
+  - 新增 `.github/workflows/publish_action.yml`，推送 `pyproject.toml` 版本更新时自动调用 `Comfy-Org/publish-node-action@main`。
 
 ## 已修复的重要问题
 
@@ -126,6 +152,7 @@ JS 语法检查：
 
 ```powershell
 node --check .\js\toriigate_debug.js
+node --check .\js\toriigate_widget_state.js
 node --check .\js\toriigate_grounding.js
 ```
 
@@ -133,6 +160,12 @@ node --check .\js\toriigate_grounding.js
 
 ```powershell
 & "F:\AI-T8-video-onekey\python\python.exe" .\tests\test_defaults.py
+```
+
+前端 widget 状态回归测试：
+
+```powershell
+node .\tests\test_widget_state.mjs
 ```
 
 检查本机 llama-cpp-python：
@@ -161,6 +194,19 @@ git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriiga
 git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate status -sb
 git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate ls-remote origin refs/heads/main
 ```
+
+Comfy Registry 本地验证：
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+$env:GIT_CONFIG_COUNT = "1"
+$env:GIT_CONFIG_KEY_0 = "safe.directory"
+$env:GIT_CONFIG_VALUE_0 = "F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate"
+comfy node validate
+comfy node pack
+```
+
+`comfy node pack` 会生成本地 `node.zip`，验证后不要提交。
 
 常规推送到 main：
 

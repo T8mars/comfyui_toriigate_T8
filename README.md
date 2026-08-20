@@ -17,6 +17,7 @@ Transformers 节点，同时新增了 `llama-cpp-python` 本地 GGUF 直连模�
 - 节点会自动扫描 `ComfyUI/models/LLM` 目录下的 `.gguf` 模型。
 - 普通 GGUF 模型和 `mmproj` 视觉投影模型会分成两个下拉框选择。
 - 默认优先选择 `ToriiGate-0.5-Q8_0.gguf` 和 `ToriiGate-0.5-Q8_0.mmproj.gguf`。
+- 已适配 ComfyUI Nodes 2.0 的下拉菜单、开关和设置持久化。
 - 仍保留外部 `llama-server` 的 OpenAI 兼容 API 模式，可切换为 `api_server`。
 - 修复文本 API 节点中 `actual_temperature` 未定义的问题。
 
@@ -30,6 +31,12 @@ git clone https://github.com/T8mars/comfyui_toriigate_T8.git
 ```
 
 安装或更新后重启 ComfyUI。
+
+也可以在 ComfyUI 节点管理器 / Registry 中搜索：
+
+```text
+toriigate-t8
+```
 
 ## 模型放置位置
 
@@ -182,6 +189,10 @@ Python 环境中。
 重启 ComfyUI。节点输入项是在 ComfyUI 加载 custom node 时生成的。
 
 如果浏览器缓存了旧前端脚本，重启后再对 ComfyUI 页面做一次硬刷新。
+
+### Nodes 2.0 下下拉菜单或开关无法切换
+
+请更新到本仓库的新版本，并重启 ComfyUI 后硬刷新浏览器。新版前端脚本已经避免在绘制过程中反复覆盖下拉菜单/开关，只在恢复、保存、入队前修复非法值，并把有效设置持久化到工作流节点属性里。
 
 ### `/v1/chat/completions` 返回 HTTP 404
 

@@ -3,6 +3,7 @@ __pycache__/
 .triton_cache/
 .tmp/
 .deps/
+node.zip
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/

@@ -42,7 +42,7 @@ class ToriiGateDefaultTests(unittest.TestCase):
         self.assertEqual(nodes_api._clean_int(False, 1024, 64, 8192), 1024)
 
     def test_frontend_sanitizer_defaults_max_new_tokens_to_1024(self):
-        script = (REPO_ROOT / "js" / "toriigate_debug.js").read_text(encoding="utf-8")
+        script = (REPO_ROOT / "js" / "toriigate_widget_state.js").read_text(encoding="utf-8")
 
         self.assertRegex(script, re.compile(r"max_new_tokens:\s*\{\s*default:\s*1024,"))
 

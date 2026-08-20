@@ -1,0 +1,25 @@
+[project]
+name = "toriigate-t8"
+version = "1.0.0"
+description = "ToriiGate-0.5 image captioning nodes with local GGUF support for ComfyUI."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "Pillow",
+    "requests",
+    "torch",
+    "transformers",
+]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Environment :: GPU :: NVIDIA CUDA",
+]
+
+[project.urls]
+Repository = "https://github.com/T8mars/comfyui_toriigate_T8"
+Documentation = "https://github.com/T8mars/comfyui_toriigate_T8#readme"
+"Bug Tracker" = "https://github.com/T8mars/comfyui_toriigate_T8/issues"
+
+[tool.comfy]
+PublisherId = "t8star"
+DisplayName = "ToriiGate T8"

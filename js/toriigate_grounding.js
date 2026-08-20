@@ -1,4 +1,9 @@
 import { app } from "../../scripts/app.js";
+import { coerceBoolean } from "./toriigate_widget_state.js";
+
+function getWidgetValue(node, name, fallback) {
+    return node.widgets.find((widget) => widget.name === name)?.value ?? fallback;
+}
 
 app.registerExtension({
     name: "ComfyUI.ToriiGate.GroundingBuilder",
@@ -14,13 +19,12 @@ app.registerExtension({
                 
 
 
-                
                 const updateWidgets = () => {
-                    const add_tags = node.widgets.find(w => w.name === "add_tags")?.value;
-                    const add_character_list = node.widgets.find(w => w.name === "add_character_list")?.value;
-                    const character_count = parseInt(node.widgets.find(w => w.name === "character_count")?.value || 1);
-                    const add_character_tags = node.widgets.find(w => w.name === "add_character_tags")?.value;
-                    const add_character_descriptions = node.widgets.find(w => w.name === "add_character_descriptions")?.value;
+                    const add_tags = coerceBoolean(getWidgetValue(node, "add_tags", false));
+                    const add_character_list = coerceBoolean(getWidgetValue(node, "add_character_list", false));
+                    const character_count = Math.min(5, Math.max(1, parseInt(getWidgetValue(node, "character_count", 1), 10) || 1));
+                    const add_character_tags = coerceBoolean(getWidgetValue(node, "add_character_tags", false));
+                    const add_character_descriptions = coerceBoolean(getWidgetValue(node, "add_character_descriptions", false));
                     
                     for (const w of node.widgets) {
                         if (["add_tags", "add_character_list", "character_count", "add_character_tags", "add_character_descriptions"].includes(w.name)) {
@@ -79,7 +83,7 @@ app.registerExtension({
                         const originalCallback = w.callback;
                         w.callback = function() {
                             const ret = originalCallback ? originalCallback.apply(this, arguments) : undefined;
-                            updateWidgets();
+                            setTimeout(updateWidgets, 0);
                             return ret;
                         };
                     }
