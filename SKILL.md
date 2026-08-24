@@ -56,6 +56,8 @@
   - Registry 打包排除列表，当前排除测试、`SKILL.md` 和 CI 配置等开发文件。
 - `README.md`
   - 面向用户的中文说明。模型下载、wheel 下载、使用方式应优先更新这里。
+- `README_EN.md`
+  - 英文说明镜像。`README.md` 仍是默认中文首页，两个 README 顶部互相链接用于语言切换。
 
 ## 模型和依赖
 
@@ -108,6 +110,10 @@ F:\AI-T8-video-onekey\python\python.exe
   - `nodes_api.py` 会在模型下拉扫描时忽略 0 字节 `.gguf`，加载前也会拒绝空文件/非普通文件。
   - 新增 `tests/test_model_placeholders.py`，覆盖占位文件过滤、空文件拒绝和非空文件解析。
   - GitHub Issues 已开启，便于用户反馈问题。
+- 2026-08-25：新增英文 README。
+  - `README.md` 保持中文默认首页，顶部增加 English 链接。
+  - 新增 `README_EN.md`，内容与中文 README 对齐，方便英文用户阅读。
+  - 发布版本递增到 `1.0.2`。
 
 ## 已修复的重要问题
 
