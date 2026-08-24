@@ -49,6 +49,7 @@
   - Comfy Registry / 节点管理器发布元数据。
   - `[project].name` 当前为 `toriigate-t8`，`[tool.comfy].PublisherId` 当前为 `t8star`。
   - 修改版本号会触发 GitHub Action 发布。
+  - 后续每次准备推送 GitHub 前，先更新 `[project].version`，确保 Registry 能发布新版本；普通修复默认递增 patch 版本，新增能力递增 minor，破坏性变更递增 major。
 - `.github/workflows/publish_action.yml`
   - 官方 GitHub Actions 发布流程，使用仓库 secret `REGISTRY_ACCESS_TOKEN`。
 - `.comfyignore`
@@ -102,11 +103,17 @@ F:\AI-T8-video-onekey\python\python.exe
   - 新增 `pyproject.toml`，包名 `toriigate-t8`，Publisher ID `t8star`。
   - 新增 `.comfyignore`，避免测试和协作文档进入 Registry 发布包。
   - 新增 `.github/workflows/publish_action.yml`，推送 `pyproject.toml` 版本更新时自动调用 `Comfy-Org/publish-node-action@main`。
+- 2026-08-24：评估并移植 PR #1 的 GGUF 占位文件修复。
+  - 不直接 merge PR #1，因为它基于旧历史且测试导入路径不适配当前仓库。
+  - `nodes_api.py` 会在模型下拉扫描时忽略 0 字节 `.gguf`，加载前也会拒绝空文件/非普通文件。
+  - 新增 `tests/test_model_placeholders.py`，覆盖占位文件过滤、空文件拒绝和非空文件解析。
+  - GitHub Issues 已开启，便于用户反馈问题。
 
 ## 已修复的重要问题
 
 - `Vision Generate` 默认不再请求 `http://127.0.0.1:8080/v1/chat/completions`，而是优先走 `local_gguf`。
 - `models/LLM` 下普通 GGUF 和 `mmproj` 已自动下拉扫描，不需要用户手填路径。
+- 0 字节 `.gguf` 占位文件不会进入模型下拉；如果用户选择到空模型路径，后端会在加载前报出 manifest placeholder 相关错误。
 - 文本 API 节点曾有 `actual_temperature` 未定义问题，已修。
 - 切换 ComfyUI tab 后数字参数变 `NaN` 的问题已做双层兜底：
   - 前端：`js/toriigate_debug.js` 在节点创建、恢复、添加、绘制、queue 前清洗 widget。
@@ -160,6 +167,7 @@ node --check .\js\toriigate_grounding.js
 
 ```powershell
 & "F:\AI-T8-video-onekey\python\python.exe" .\tests\test_defaults.py
+& "F:\AI-T8-video-onekey\python\python.exe" .\tests\test_model_placeholders.py
 ```
 
 前端 widget 状态回归测试：
@@ -195,6 +203,18 @@ git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriiga
 git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate ls-remote origin refs/heads/main
 ```
 
+提交作者配置应使用 GitHub 账号身份：
+
+```powershell
+git config --global user.name "T8mars"
+git config --global user.email "96167788+T8mars@users.noreply.github.com"
+git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate config --local user.name "T8mars"
+git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate config --local user.email "96167788+T8mars@users.noreply.github.com"
+git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate var GIT_AUTHOR_IDENT
+```
+
+- 推送前如果 `GIT_AUTHOR_IDENT` 不是 `T8mars <96167788+T8mars@users.noreply.github.com>`，先修正配置再提交。
+
 Comfy Registry 本地验证：
 
 ```powershell
@@ -211,12 +231,16 @@ comfy node pack
 常规推送到 main：
 
 ```powershell
+python -c "import tomllib, pathlib; data=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8')); print(data['project']['version'])"
+# 先按语义化版本规则更新 pyproject.toml 的 [project].version，再提交。
 git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate add <files>
 git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate commit -m "<message>"
 git -c safe.directory=F:/AI-T8-video-onekey/ComfyUI/custom_nodes/comfyui_toriigate push origin main
 ```
 
-如果不是用户明确要求覆盖，不要 force push。
+- 除非用户明确要求只同步源码不发布 Registry，否则后续每次推送 GitHub 前都要把 `pyproject.toml` 的 `[project].version` 一并递增并纳入同一个提交。
+- 版本递增是 Registry 发布触发条件；只推代码不改 `pyproject.toml` 时，`.github/workflows/publish_action.yml` 不会自动发布新节点包。
+- 如果不是用户明确要求覆盖，不要 force push。
 
 ## 协作注意事项
 

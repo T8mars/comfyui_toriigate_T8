@@ -16,6 +16,7 @@ Transformers 节点，同时新增了 `llama-cpp-python` 本地 GGUF 直连模�
 - `ToriiGate Llama.cpp Vision Generate` 默认使用 `local_gguf` 本地运行模式。
 - 节点会自动扫描 `ComfyUI/models/LLM` 目录下的 `.gguf` 模型。
 - 普通 GGUF 模型和 `mmproj` 视觉投影模型会分成两个下拉框选择。
+- 自动忽略 0 字节 GGUF 占位文件，避免把未下载完成的模型列入下拉框。
 - 默认优先选择 `ToriiGate-0.5-Q8_0.gguf` 和 `ToriiGate-0.5-Q8_0.mmproj.gguf`。
 - 已适配 ComfyUI Nodes 2.0 的下拉菜单、开关和设置持久化。
 - 仍保留外部 `llama-server` 的 OpenAI 兼容 API 模式，可切换为 `api_server`。
@@ -208,6 +209,8 @@ ComfyUI/models/LLM/
 ```
 
 如果刚复制模型文件，需要重启 ComfyUI 才能刷新下拉框。
+
+如果模型文件是 0 字节，通常说明下载器只创建了 manifest 占位文件，模型还没有真正下载完成。节点会忽略这类占位文件；请重新下载完整 `.gguf` 后重启 ComfyUI。
 
 ### `llama_cpp` 未安装
 
